@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>من سيربح المليون</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Arial,Tahoma,"Segoe UI",sans-serif;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#000 url(assets/bg.jpg) center/cover}
+.slide{position:absolute;inset:0;display:none}
+.slide.on{display:block}
+.abs{position:absolute}
+.hide{opacity:0}
+/* close button */
+#close{position:absolute;left:14px;top:14px;width:56px;height:56px;z-index:50;cursor:pointer}
+/* title */
+#logoBig{left:552px;top:138px;width:816px;height:816px;cursor:pointer;transform:scale(0)}
+#logoBig.grow{animation:grow 1.75s linear forwards}
+@keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
+#logoBig.teeter{animation:teeter 1s linear forwards;transform:scale(1)}
+@keyframes teeter{0%{transform:rotate(0)}10%{transform:rotate(2deg)}30%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}70%{transform:rotate(-2deg)}90%{transform:rotate(2deg)}100%{transform:rotate(0)}}
+/* studio */
+#studio video,#studio img,#million video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* question */
+.line{position:absolute;left:0;width:1920px;height:3px;background:#fff}
+.shape{position:absolute;color:#fff;display:flex;align-items:center;direction:rtl}
+.shape svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.shape svg path{fill:#000;stroke:#fff;stroke-width:3px;vector-effect:non-scaling-stroke;transition:fill .75s}
+.shape span{position:relative}
+.ans{width:712px;height:146px;padding:0 40px;font-size:46px;font-weight:bold;cursor:pointer}
+.ans b{color:#ffc000;margin-inline-end:18px}
+.ans.wrong svg path{fill:#ed7d31}
+.ans:hover svg path{stroke:#ffc000}
+#qbox{left:229px;top:451px;width:1471px;height:179px;padding:0 50px;font-size:48px;font-weight:bold;line-height:1.25}
+#mbox{left:1357px;top:366px;width:313px;height:55px;justify-content:center;font-size:30px;font-weight:bold;direction:ltr}
+#mbox svg path{fill:none}
+#qlogo{left:772px;top:43px;width:376px;height:376px}
+.fade{animation:fade var(--d,1s) linear both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.fly-r{animation:flyR .5s linear both}
+.fly-l{animation:flyL .5s linear both}
+@keyframes flyR{from{transform:translateX(var(--off))}to{transform:none}}
+@keyframes flyL{from{transform:translateX(calc(-1 * var(--off)))}to{transform:none}}
+/* ladder */
+#ladder .wipe{position:absolute;inset:0}
+#ladder .wipe.go{animation:wipe 1s linear both}
+@keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+#lbox{left:720px;top:131px;width:479px;height:819px;background:#05051e;border:3px solid #d4691b;border-radius:6px}
+.row{position:absolute;left:760px;width:420px;height:53px;display:flex;align-items:center;font-size:34px;font-weight:bold;color:#f7941d;direction:ltr}
+.row.ms{color:#fff}
+.row .n{width:60px;text-align:right;margin-right:48px}
+.dot{position:absolute;left:859px;width:12px;height:12px;border-radius:50%;background:#fff;opacity:0}
+.dot.done{opacity:1}
+#sel{position:absolute;left:748px;width:425px;height:55px;transition:top 1s linear}
+#sel svg{width:100%;height:100%;overflow:visible}
+#sel path{fill:none;stroke:#ffc000;stroke-width:3px;vector-effect:non-scaling-stroke}
+.llogo{top:352px;width:376px;height:376px}
+/* million */
+#million .txt{left:437px;top:445px;width:1046px;height:187px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:110px;font-weight:bold;direction:ltr}
+/* start + end */
+#start,#end{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.85);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;cursor:pointer;text-align:center}
+#start h1,#end h1{font-size:54px;margin:0;color:#ffc000}
+#start p,#end p{font-size:22px;margin:0;max-width:640px;line-height:1.6}
+#start button,#end button{font:bold 30px Arial,Tahoma,sans-serif;background:#ffc000;color:#000;border:0;border-radius:40px;padding:14px 48px;cursor:pointer}
+#end{display:none}
+kbd{background:#333;border-radius:6px;padding:1px 8px;font-family:inherit}
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="close" src="assets/close.png" alt="إنهاء العرض">
+
+  <!-- 1: العنوان -->
+  <div class="slide" id="title">
+    <img id="logoBig" class="abs" src="assets/logo.png" alt="الشعار">
+  </div>
+
+  <!-- 2: الاستوديو -->
+  <div class="slide" id="studio">
+    <video id="studioVid" poster="assets/studio.png" playsinline preload="none"></video>
+  </div>
+
+  <!-- السؤال -->
+  <div class="slide" id="question">
+    <img id="qlogo" class="abs" src="assets/logo.png" alt="">
+    <div id="lines"><div class="line" style="top:733px"></div><div class="line" style="top:911px"></div></div>
+    <div id="qgroup"><div class="line" style="top:540px"></div><div class="shape" id="qbox"></div></div>
+    <div id="mgroup"><div class="line" style="top:393px;left:1670px;width:250px"></div><div class="shape" id="mbox"></div></div>
+    <div id="answers"></div>
+  </div>
+
+  <!-- السلم -->
+  <div class="slide" id="ladder">
+    <div class="wipe">
+      <img class="abs llogo" style="left:140px" src="assets/logo.png" alt="">
+      <img class="abs llogo" style="left:1390px" src="assets/logo.png" alt="">
+      <div class="abs" id="lbox"></div>
+      <div id="rows"></div>
+      <div id="sel"></div>
+    </div>
+  </div>
+
+  <!-- المليون -->
+  <div class="slide" id="million">
+    <video id="millionVid" poster="assets/million-poster.png" playsinline preload="auto" src="assets/million.mp4"></video>
+    <div class="abs txt">$ 1 MILLION</div>
+  </div>
+</div>
+
+<div id="start">
+  <h1>من سيربح المليون</h1>
+  <p>اضغط عشان تبدأ في وضع ملء الشاشة.<br>
+  <kbd>→</kbd> أو <kbd>Space</kbd> للشريحة اللي بعدها، <kbd>←</kbd> للي قبلها، <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> لاختيار الإجابة، <kbd>F</kbd> ملء الشاشة، <kbd>Esc</kbd> إنهاء.</p>
+  <button>ابدأ</button>
+</div>
+<div id="end"><h1>انتهى العرض</h1><p>اضغط للبدء من جديد</p></div>
+
+<script src="questions.js"></script>
+<script>
+{
+// شكل المستطيل المشطوف (من ملف الباوربوينت)
+const PATH='M0.00,50.85C4.86,31.71 2.73,0.86 11.61,0.01L87.49,0.01C97.36,-0.16 95.56,25.64 100.00,51.70C94.76,82.12 96.22,100.50 87.28,99.39L11.61,99.84C2.61,102.42 5.05,73.49 0.00,50.85Z';
+const SVG=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${PATH}"/></svg>`;
+const LADDER=['500','1,000','2,000','3,000','5,000','7,000','10,000','20,000','30,000','50,000','100,000','250,000','500,000','1 MILLION'];
+// أماكن الإجابات وتوقيت ظهورها زي الباوربوينت
+const POS={A:{x:988,y:658,d:3200,from:'r'},B:{x:229,y:658,d:4200,from:'l'},C:{x:988,y:835,d:5400,from:'r'},D:{x:229,y:835,d:6600,from:'l'}};
+
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(${-960*s}px,${-540*s}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+// ---- الأصوات ----
+// الأصوات اللي ضاعت من ملف الباوربوينت ليها أماكن جاهزة: لو حطيت ملف بنفس الاسم في فولدر assets هيشتغل لوحده
+const snd={
+  intro:new Audio('assets/intro.mp3'),          // صوت شريحة البداية (ضاع من الملف)
+  qstart:new Audio('assets/question-start.mp3'),// صوت بداية السؤال (ضاع من الملف)
+  ladder:new Audio('assets/ladder.mp3'),        // صوت السلم (ضاع من الملف)
+  final:new Audio('assets/million.mp3'),        // صوت المليون (ضاع من الملف)
+  qmusic:new Audio('assets/question-music.mp3'),
+  answer:new Audio('assets/answer-music.mp3'),
+  wrong:new Audio('assets/wrong.wav'),
+};
+Object.values(snd).forEach(a=>{a.preload='auto'});
+const play=a=>{try{a.currentTime=0;const p=a.play();if(p)p.catch(()=>{})}catch(e){}};
+const stop=a=>{try{a.pause();a.currentTime=0}catch(e){}};
+const stopAll=()=>{Object.values(snd).forEach(stop);document.querySelectorAll('video').forEach(v=>{v.pause()})};
+
+// ---- ترتيب الشرائح ----
+const slides=[{k:'title'},{k:'studio'}];
+QUESTIONS.forEach((q,i)=>{slides.push({k:'question',i});slides.push({k:'ladder',i})});
+slides.push({k:'million'});
+
+let cur=-1,timers=[],locked=false;
+const later=(ms,f)=>timers.push(setTimeout(f,ms));
+const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
+
+function show(n){
+  if(n<0||n>=slides.length)return;
+  clearT();stopAll();locked=false;cur=n;
+  document.querySelectorAll('.slide').forEach(s=>s.classList.remove('on'));
+  const s=slides[n];$(s.k).classList.add('on');
+  ({title:showTitle,studio:showStudio,question:showQuestion,ladder:showLadder,million:showMillion})[s.k](s.i);
+}
+const next=()=>show(cur+1),prev=()=>show(cur-1);
+const restart=el=>{el.style.animation='none';void el.offsetWidth;el.style.animation=''};
+
+function showTitle(){
+  const L=$('logoBig');L.className='abs';L.style.transform='scale(0)';
+  play(snd.intro);
+  later(1000,()=>{L.classList.add('grow')});
+  [3700,6000,8250].forEach(t=>later(t,()=>{L.className='abs';void L.offsetWidth;L.style.transform='';L.classList.add('teeter')}));
+}
+function showStudio(){
+  const v=$('studioVid');
+  // فيديو الاستوديو ضاع من الملف؛ لو حطيت assets/studio.mp4 هيشتغل
+  if(!v.src){v.src='assets/studio.mp4';v.onerror=()=>v.removeAttribute('src')}
+  try{v.currentTime=0;v.play().catch(()=>{})}catch(e){}
+}
+function showQuestion(i){
+  const q=QUESTIONS[i];
+  $('qbox').innerHTML=SVG+'<span></span>';$('qbox').querySelector('span').textContent=q.q;
+  $('mbox').innerHTML=SVG+'<span></span>';$('mbox').querySelector('span').textContent='$ '+q.money;
+  const A=$('answers');A.innerHTML='';
+  ['A','B','C','D'].forEach((L,k)=>{
+    const p=POS[L],d=document.createElement('div');
+    d.className='shape ans hide';d.style.left=p.x+'px';d.style.top=p.y+'px';d.dataset.l=L;
+    d.style.setProperty('--off',(p.from==='r'?1920-p.x:p.x+712)+'px');
+    d.innerHTML=SVG+'<span><b></b><i style="font-style:normal"></i></span>';
+    d.querySelector('b').textContent=L+':';d.querySelector('i').textContent=q.answers[k]??'';
+    d.onclick=e=>{e.stopPropagation();choose(L)};
+    A.appendChild(d);
+    later(p.d,()=>{d.classList.remove('hide');d.classList.add(p.from==='r'?'fly-r':'fly-l')});
+  });
+  const qg=$('qgroup'),mg=$('mgroup'),ln=$('lines');
+  [qg,mg,ln].forEach(e=>{e.className='hide'});
+  mg.style.setProperty('--off','600px');
+  play(snd.qstart);
+  later(800,()=>{qg.className='fade';qg.style.setProperty('--d','1s');mg.className='fly-r'});
+  later(2250,()=>{play(snd.qmusic);ln.className='fade';ln.style.setProperty('--d','.5s')});
+}
+function choose(L){
+  const s=slides[cur];if(s.k!=='question'||locked)return;
+  const q=QUESTIONS[s.i],el=document.querySelector(`.ans[data-l="${L}"]`);
+  if(!el||el.classList.contains('hide'))return;
+  if(L===q.correct){next();return}
+  // إجابة غلط: نفس اللي في الباوربوينت
+  stop(snd.qmusic);play(snd.answer);
+  later(2000,()=>{el.classList.add('wrong');play(snd.wrong)});
+}
+function showLadder(i){
+  const w=document.querySelector('#ladder .wipe');restart(w);w.classList.add('go');
+  const top=k=>163+(13-k)*53.3; // k: 0 = 500
+  $('rows').innerHTML=LADDER.map((m,k)=>`<div class="row${[4,9,13].includes(k)?' ms':''}" style="top:${top(k)}px"><span class="n">${k+1}</span>$ ${m}</div><div class="dot${k<i?' done':''}" id="dot${k}" style="top:${top(k)+20}px"></div>`).join('');
+  const sel=$('sel');sel.innerHTML=SVG;
+  sel.style.transition='none';sel.style.top=(top(Math.max(i-1,0))-1)+'px';void sel.offsetWidth;sel.style.transition='';
+  play(snd.ladder);
+  later(1000,()=>{sel.style.top=(top(i)-1)+'px';const d=$('dot'+i);d.style.transition='opacity .5s';d.classList.add('done')});
+}
+function showMillion(){
+  const v=$('millionVid');try{v.currentTime=0;v.play().catch(()=>{})}catch(e){}
+  play(snd.final);
+}
+
+// ---- التحكم ----
+function endShow(){clearT();stopAll();$('end').style.display='flex';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+$('close').onclick=e=>{e.stopPropagation();endShow()};
+$('logoBig').onclick=e=>{e.stopPropagation();next()};
+stage.addEventListener('click',()=>{const k=slides[cur]?.k;if(k&&k!=='question'&&cur<slides.length-1)next()});
+const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};
+$('start').onclick=()=>{$('start').style.display='none';fs();show(0)};
+$('end').onclick=()=>{$('end').style.display='none';fs();show(0)};
+addEventListener('keydown',e=>{
+  if($('start').style.display!=='none'){if(e.key==='Enter'||e.key===' ')$('start').click();return}
+  if($('end').style.display==='flex')return;
+  const k=e.key;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter','n','N'].includes(k)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace','p','P'].includes(k)){e.preventDefault();prev()}
+  else if(/^[abcdABCD]$/.test(k))choose(k.toUpperCase());
+  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():fs()}
+  else if(k==='Escape'&&!document.fullscreenElement)endShow();
+  else if(k==='Home')show(0);
+});
+document.addEventListener('fullscreenchange',()=>{fit()});
+}
+</script>
+</body>
+</html>
